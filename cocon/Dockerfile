@@ -212,9 +212,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends cmake unzip \
 # renovate: datasource=github-releases depName=protocolbuffers/protobuf extractVersion=^v(?<version>.+)$
 ARG PROTOC_VERSION=36.2
 # renovate-digest: depName=nextest-rs/nextest versioning=regex:^cargo-nextest-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
-ARG NEXTEST_TAG_AMD64=cargo-nextest-0.9.151 NEXTEST_SHA256_AMD64=1d4ce302b820c41f4b89c5fb9bce45f0f0c94882c1cf08fc360caf08be6e7df4
+ARG NEXTEST_TAG_AMD64=cargo-nextest-0.9.152 NEXTEST_SHA256_AMD64=d039b43c3e0958441b6ad0a39c8884d018b3d2e8fb9928f209074b1100b5e17a
 # renovate-digest: depName=nextest-rs/nextest versioning=regex:^cargo-nextest-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
-ARG NEXTEST_TAG_ARM64=cargo-nextest-0.9.151 NEXTEST_SHA256_ARM64=3e35e8f6913af92558ba09d7155f74e35dd1f0024ef3cd891637433ae4eacbdd
+ARG NEXTEST_TAG_ARM64=cargo-nextest-0.9.152 NEXTEST_SHA256_ARM64=ca1f81a5b86533eb45ab97e0064aa88e925e53aab9a698ca6331a7cad1f85f07
 ARG TARGETARCH \
     PROTOC_SHA256_AMD64=121f6c7afe1d4d0e3ea6aab9432038599250134cbf4474cb1167d2c7decd4278 \
     PROTOC_SHA256_ARM64=8b8f18bd2b30346efbc698dd5a73dd7c805f3ef8380f6dfc95c768f3f1852f6a
