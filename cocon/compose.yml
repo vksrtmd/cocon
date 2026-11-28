@@ -200,7 +200,7 @@ services:
   # reads per request, so a restarted broker's new CA is trusted at once.
   docker:
     profiles: [docker]
-    image: docker:29.9.3-dind-rootless@sha256:e3d0fa70055956693134873845b743bbe35b5199c68a52347032ae3e5dbac9a0
+    image: docker:29.10.0-dind-rootless@sha256:5a703ad0d72cd5e4fb4beca8024d6eddef6d22a46ed1d9812bf3d24ff43ccbce
     # What rootlesskit needs instead of privileged: unshare and mount (seccomp, and AppArmor where the host has
     # it), /proc and /sys unmasked for its containers' own mounts, and a tap device for slirp4netns.
     security_opt: [seccomp=unconfined, apparmor=unconfined, systempaths=unconfined]
