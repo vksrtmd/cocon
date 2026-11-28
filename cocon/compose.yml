@@ -60,7 +60,7 @@ services:
         required: false
 
   egress:
-    image: ubuntu/squid:6.6-24.04_edge@sha256:8a3baed477e2c282ab8aa5edad442f69873246964f225c5c2ae8364b6610963c
+    image: ubuntu/squid:6.6-24.04_edge@sha256:d9c34c5ab74c6dd41cf1070d9b4221aac072e67e983527ca2d41512958f77506
     # Mount the directory, not single files: editors and git replace a file by
     # renaming over it, which leaves a single-file mount on the old, deleted inode.
     # This repo's own hosts: ALLOW_DIR/REPO_ALLOW (set by ./cocon), linked to the
