@@ -13,7 +13,7 @@ FROM clickhouse/clickhouse-server:26.11.2.4@sha256:7175c09031a599d17b43046abe3c7
 FROM cassandra:5.0.9@sha256:5e996210152ab03e7e4af435ea853a6657954f1d6360ef1283f56cdbd8ad5020 AS cassandra-src
 FROM docker:29.10.1-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25 AS docker-src
 FROM astral/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv-src
-FROM rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS rust-src
+FROM rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS rust-src
 
 # The Go tools: actionlint for the base, gopls for the go extra. Static binaries, so the base ships no
 # Go toolchain. One module per `go install`: a single call rejects modules at different versions.
