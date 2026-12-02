@@ -146,7 +146,7 @@ services:
 
   clickhouse:
     profiles: [clickhouse]
-    image: clickhouse/clickhouse-server:26.10.9.12@sha256:60bb5a5d7c0df82933d15dacf5a71e1384f8109cb158e6d0e4023b09cbaf72a3
+    image: clickhouse/clickhouse-server:26.11.2.4@sha256:7175c09031a599d17b43046abe3c79a70bd4263f77e4a8991286b4fc4886b1b0
     environment:
       CLICKHOUSE_USER: dev
       CLICKHOUSE_PASSWORD: dev
