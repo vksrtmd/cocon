@@ -210,7 +210,7 @@ COPY --from=rust-tree --chown=0:0 /usr/local/cargo /usr/local/cargo
 RUN apt-get update && apt-get install -y --no-install-recommends cmake unzip \
  && rm -rf /var/lib/apt/lists/*
 # renovate: datasource=github-releases depName=protocolbuffers/protobuf extractVersion=^v(?<version>.+)$
-ARG PROTOC_VERSION=36.2
+ARG PROTOC_VERSION=37.0
 # renovate-digest: depName=nextest-rs/nextest versioning=regex:^cargo-nextest-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
 ARG NEXTEST_TAG_AMD64=cargo-nextest-0.9.152 NEXTEST_SHA256_AMD64=d039b43c3e0958441b6ad0a39c8884d018b3d2e8fb9928f209074b1100b5e17a
 # renovate-digest: depName=nextest-rs/nextest versioning=regex:^cargo-nextest-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
