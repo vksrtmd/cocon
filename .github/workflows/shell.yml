@@ -28,7 +28,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP/shellcheck" --strip-components=1
           echo "$RUNNER_TEMP/shellcheck" >> "$GITHUB_PATH"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: 1.27.4, cache: false }  # macos-26 has no go; the image's go-src version
+        with: { go-version: 1.27.5, cache: false }  # macos-26 has no go; the image's go-src version
       - name: actionlint, at the image's version  # check.sh skips it when missing; the go checksum database verifies it
         run: |
           v="$(sed -n 's/^ARG ACTIONLINT_VERSION=//p' cocon/Dockerfile)"
