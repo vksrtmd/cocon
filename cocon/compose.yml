@@ -162,7 +162,7 @@ services:
 
   cassandra:
     profiles: [cassandra]
-    image: cassandra:5.0.9@sha256:5e996210152ab03e7e4af435ea853a6657954f1d6360ef1283f56cdbd8ad5020
+    image: cassandra:5.0.9@sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31
     environment:   # unset, the JVM takes a quarter of the RAM
       MAX_HEAP_SIZE: 512M   # G1: the young generation sizes itself, so no HEAP_NEWSIZE
     volumes: [cassdata:/var/lib/cassandra]
