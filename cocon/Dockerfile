@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # cocon: Node/TS dev image with Claude Code and gh, plus the extras a session asks for
 # (`cocon --with`): each one a stage after the base, switched on by a WITH_<NAME>=1 build arg.
 # Unselected extras cost nothing: BuildKit skips the stages the chosen path doesn't reach.
@@ -8,11 +8,11 @@
 ARG WITH_CASSANDRA=0 WITH_CLICKHOUSE=0 WITH_DOCKER=0 WITH_GO=0 WITH_HELM=0 WITH_KAFKA=0 WITH_PLAYWRIGHT=0 WITH_POSTGRES=0 \
     WITH_PYTHON=0 WITH_RUST=0 WITH_TAURI=0
 
-FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS go-src
-FROM clickhouse/clickhouse-server:26.11.8.18@sha256:27a31ac7f6f312d4e6c6e547e8334a815a30a5e9c18390c79052962b5b77c28f AS clickhouse-src
-FROM cassandra:5.0.9@sha256:5e996210152ab03e7e4af435ea853a6657954f1d6360ef1283f56cdbd8ad5020 AS cassandra-src
+FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS go-src
+FROM clickhouse/clickhouse-server:26.11.14.9@sha256:87d1e66deb68b6a080a8e3821dae3e536dfe2b5c84cb0b8015c8a95f65c790d8 AS clickhouse-src
+FROM cassandra:5.0.9@sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31 AS cassandra-src
 FROM docker:29.10.1-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25 AS docker-src
-FROM astral/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv-src
+FROM astral/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv-src
 FROM rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS rust-src
 
 # The Go tools: actionlint for the base, gopls for the go extra. Static binaries, so the base ships no
@@ -30,7 +30,7 @@ RUN export CGO_ENABLED=0 GOBIN=/out \
 # The global npm tools, every transitive version from the kit's lockfile (npm-tools/, which Renovate's
 # npm manager updates). Install scripts run only for the manifest's allowScripts; the check catches
 # a postinstall that left Claude Code's stub in place.
-FROM node:26.13.1-bookworm@sha256:b7087bc4d973034b30854b378ba107f9fab622b47514cb7e2592e41b8bab8d49 AS npm-tools
+FROM node:26.14.0-bookworm@sha256:9f86aa4ebc43c4d83c6c53ed61ec5b969a5204c6c59af9ff36a1d566b9b6218f AS npm-tools
 WORKDIR /npm-tools
 COPY npm-tools/package.json npm-tools/package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund \
@@ -38,7 +38,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund \
  && v="$(node -p 'require("./package-lock.json").packages["node_modules/@anthropic-ai/claude-code"].version')" \
  && node_modules/.bin/claude --version | grep -qxF "$v (Claude Code)"
 
-FROM node:26.13.1-bookworm@sha256:b7087bc4d973034b30854b378ba107f9fab622b47514cb7e2592e41b8bab8d49 AS base
+FROM node:26.14.0-bookworm@sha256:9f86aa4ebc43c4d83c6c53ed61ec5b969a5204c6c59af9ff36a1d566b9b6218f AS base
 
 # --- System toolchain: build basics and core utils --------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -135,7 +135,7 @@ FROM go-${WITH_GO} AS go
 FROM go AS helm-0
 FROM go AS helm-1
 # renovate: datasource=github-releases depName=helm/helm
-ARG HELM_VERSION=v4.3.2
+ARG HELM_VERSION=v4.3.3
 # Scott Rigby, George Jenkins
 ARG TARGETARCH \
     HELM_SIGNERS="208DD36ED5BB3745A16743A4C7C6FBB5B91C1155 BF888333D96A1C18E2682AAED79D67C9EC016739"
