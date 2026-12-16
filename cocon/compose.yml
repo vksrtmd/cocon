@@ -162,7 +162,7 @@ services:
 
   cassandra:
     profiles: [cassandra]
-    image: cassandra:5.0.9@sha256:5e996210152ab03e7e4af435ea853a6657954f1d6360ef1283f56cdbd8ad5020
+    image: cassandra:5.0.9@sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31
     environment:   # unset, the JVM takes a quarter of the RAM
       MAX_HEAP_SIZE: 512M   # G1: the young generation sizes itself, so no HEAP_NEWSIZE
     volumes: [cassdata:/var/lib/cassandra]
@@ -200,7 +200,7 @@ services:
   # reads per request, so a restarted broker's new CA is trusted at once.
   docker:
     profiles: [docker]
-    image: docker:29.10.1-dind-rootless@sha256:5e9c9ba41ba85de700f2b27e8fca05e85c05c68a5412ac7fd790b07fe039262f
+    image: docker:29.10.1-dind-rootless@sha256:d12e914c6dbd549c4aa73d88ea64636cedce7e5b1320d89021f73a1a10774745
     # What rootlesskit needs instead of privileged: unshare and mount (seccomp, and AppArmor where the host has
     # it), /proc and /sys unmasked for its containers' own mounts, and a tap device for slirp4netns.
     security_opt: [seccomp=unconfined, apparmor=unconfined, systempaths=unconfined]
