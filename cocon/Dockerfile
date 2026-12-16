@@ -30,7 +30,7 @@ RUN export CGO_ENABLED=0 GOBIN=/out \
 # The global npm tools, every transitive version from the kit's lockfile (npm-tools/, which Renovate's
 # npm manager updates). Install scripts run only for the manifest's allowScripts; the check catches
 # a postinstall that left Claude Code's stub in place.
-FROM node:26.14.0-bookworm@sha256:9f86aa4ebc43c4d83c6c53ed61ec5b969a5204c6c59af9ff36a1d566b9b6218f AS npm-tools
+FROM node:26.15.0-bookworm@sha256:b355f0cc26c413eda7a4e04be3d14a992b5aa37ee2a5d772f626f01f77c47255 AS npm-tools
 WORKDIR /npm-tools
 COPY npm-tools/package.json npm-tools/package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund \
@@ -38,7 +38,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund \
  && v="$(node -p 'require("./package-lock.json").packages["node_modules/@anthropic-ai/claude-code"].version')" \
  && node_modules/.bin/claude --version | grep -qxF "$v (Claude Code)"
 
-FROM node:26.14.0-bookworm@sha256:9f86aa4ebc43c4d83c6c53ed61ec5b969a5204c6c59af9ff36a1d566b9b6218f AS base
+FROM node:26.15.0-bookworm@sha256:b355f0cc26c413eda7a4e04be3d14a992b5aa37ee2a5d772f626f01f77c47255 AS base
 
 # --- System toolchain: build basics and core utils --------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
