@@ -9,7 +9,7 @@ ARG WITH_CASSANDRA=0 WITH_CLICKHOUSE=0 WITH_DOCKER=0 WITH_GO=0 WITH_HELM=0 WITH_
     WITH_PYTHON=0 WITH_RUST=0 WITH_TAURI=0
 
 FROM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS go-src
-FROM clickhouse/clickhouse-server:26.11.14.9@sha256:87d1e66deb68b6a080a8e3821dae3e536dfe2b5c84cb0b8015c8a95f65c790d8 AS clickhouse-src
+FROM clickhouse/clickhouse-server:26.11.24.18@sha256:ed6637bcf984284c9f19dd9ca90e4414934eac7fa7ff0549f324603bcb2d1e19 AS clickhouse-src
 FROM cassandra:5.0.9@sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31 AS cassandra-src
 FROM docker:29.10.1-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25 AS docker-src
 FROM astral/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv-src
