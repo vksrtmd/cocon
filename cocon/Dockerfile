@@ -20,7 +20,7 @@ FROM rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea
 FROM go-src AS go-tools
 # Renovate bumps the pins through the `# renovate:` comments.
 # renovate: datasource=go depName=golang.org/x/tools/gopls
-ARG GOPLS_VERSION=v0.24.0
+ARG GOPLS_VERSION=v0.25.0
 # renovate: datasource=go depName=github.com/rhysd/actionlint
 ARG ACTIONLINT_VERSION=v1.7.12
 RUN export CGO_ENABLED=0 GOBIN=/out \
