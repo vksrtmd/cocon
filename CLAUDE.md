@@ -11,6 +11,7 @@ cocon/workflow-push    commit the workflow patch a session left onto its pushed 
 cocon/py/kit/          the commands' Python 3.9: launcher/ (docs/agents/launcher-map.md says where it decides what),
                        guard/ (host-guard), workflowpush/
 cocon/                 Dockerfile, compose.yml, squid/, broker/, entrypoint.sh, npm-tools/ (the image's npm lockfile)
+cocon/workflow-split.sh  the session's workflow-split, in the image: move committed workflow edits into workflow-push's patch
 cocon/claude/          container-notes.md: the system prompt every session gets, baked into the image (reaches sessions after --build)
 cocon/claude/lsp-plugins/  cocon's LSP plugin manifests (TypeScript, Python), loaded by the entrypoint with --plugin-dir
 tests/                 Python unittest suites for the kit (ADR 0013); check.sh runs them, ci.vars is what CI sets for compose.yml
@@ -30,10 +31,9 @@ tests/                 Python unittest suites for the kit (ADR 0013); check.sh r
 - Push the branch and open the PR yourself (`git push -u origin <name>`, `gh pr create` with a body
   holding the sections named below); never push to main.
 - When the branch changes `.github/workflows/`, the user pushes that change: the token lacks `workflow`
-  scope, so GitHub rejects it. Keep it out of the commits: run `actionlint` on it, write its commit subject as
-  the patch's first line, then `git diff -- .github/workflows`, to
-  `$(git rev-parse --git-common-dir)/<name>-workflows.patch` (symlinks are refused), and undo it in the tree with
-  `git apply -R` on that patch, which also proves the patch applies. Push the rest of the branch and open its PR as usual, then end with the
+  scope, so GitHub rejects it. Run `actionlint` on it and commit it, so a review sees it; before pushing, run
+  `workflow-split <name> [<subject>]` (`cocon/workflow-split.sh` when the image predates it), which moves it out of the
+  commits into `$(git rev-parse --git-common-dir)/<name>-workflows.patch`. Push the branch and open its PR as usual, then end with the
   command for the user to run on the host, from the main checkout. It commits the patch onto the pushed branch,
   shows the commit and pushes it:
 
