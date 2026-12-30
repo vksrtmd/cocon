@@ -1,5 +1,5 @@
 """--import-transcript: copy one session of another repo's Claude config volume into this repo's (ADR 0009)."""
-from kit.util import Fail, eprint, run
+from kit.util import Fail, eprint, run, sanitize
 
 IMAGE = "cocon:latest"
 
@@ -36,6 +36,9 @@ tr -cd '\0' <"$list" | wc -c | tr -d ' '
 
 
 def volume_named(want, volumes):
+    """The volume of that name, else one that differs only in case: GitHub names ignore case, volume names don't."""
+    if want in volumes:
+        return want
     for v in volumes:
         if v.lower() == want.lower():
             return v
@@ -47,15 +50,16 @@ def import_transcript(p, source, sid):
     if listing.returncode:
         raise Fail("can't list Docker volumes (docker volume ls failed)")
     volumes = listing.stdout.split()
-    owner, repo = source.split("/", 1)
-    src = volume_named(f"cocon-{owner}__{repo}-config", volumes)
+    # A bare NAME is the folder of a checkout without a repo ID. Sanitize makes no _, so it never meets a repo ID's __.
+    key = source.replace("/", "__") if "/" in source else sanitize(source)
+    src = volume_named(f"cocon-{key}-config", volumes)
     if not src:
         raise Fail(f"{source} has no Claude config volume (it was never launched with cocon)")
     dst = f"{p.repo_volumes}-config"
-    if not volume_named(dst, volumes):
-        raise Fail(f"{dst} doesn't exist: launch this repo once first")
-    if src.lower() == dst.lower():
+    if src == dst:
         raise Fail(f"{source} is this repo: its sessions are already here")
+    if dst not in volumes:
+        raise Fail(f"{dst} doesn't exist: launch this repo once first")
     if run(["docker", "image", "inspect", IMAGE], null=True, quiet=True).returncode != 0:
         raise Fail(f"image {IMAGE} is missing: run cocon --build")
     r = run(["docker", "run", "--rm", "--network", "none", "--entrypoint", "bash",
