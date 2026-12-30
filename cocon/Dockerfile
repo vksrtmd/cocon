@@ -213,9 +213,9 @@ ARG PROTOC_TAG_AMD64=v37.1 PROTOC_SHA256_AMD64=46f17ec11a31c78aee697c1e588924b8a
 # renovate-digest: depName=protocolbuffers/protobuf versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)(\.(?<patch>\d+))?$
 ARG PROTOC_TAG_ARM64=v37.1 PROTOC_SHA256_ARM64=9a7af4dd2e1fbfd72d84cf8c98733198d0aae28966871e57dca5e90236cc7462
 # renovate-digest: depName=nextest-rs/nextest versioning=regex:^cargo-nextest-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
-ARG NEXTEST_TAG_AMD64=cargo-nextest-0.9.152 NEXTEST_SHA256_AMD64=d039b43c3e0958441b6ad0a39c8884d018b3d2e8fb9928f209074b1100b5e17a
+ARG NEXTEST_TAG_AMD64=cargo-nextest-0.9.154 NEXTEST_SHA256_AMD64=4168dffaa1d41dd9490c7027e4f59fe654d0a139cebcc96bf418d42c7c4b0e31
 # renovate-digest: depName=nextest-rs/nextest versioning=regex:^cargo-nextest-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
-ARG NEXTEST_TAG_ARM64=cargo-nextest-0.9.152 NEXTEST_SHA256_ARM64=ca1f81a5b86533eb45ab97e0064aa88e925e53aab9a698ca6331a7cad1f85f07
+ARG NEXTEST_TAG_ARM64=cargo-nextest-0.9.154 NEXTEST_SHA256_ARM64=991bd6d0abb41769429936b95e3ae3f925e61a6098cc205d73aca3b1bffabe80
 ARG TARGETARCH
 RUN case "$TARGETARCH" in amd64) p=x86_64 pt="$PROTOC_TAG_AMD64" n=x86_64 nt="$NEXTEST_TAG_AMD64";; arm64) p=aarch_64 pt="$PROTOC_TAG_ARM64" n=aarch64 nt="$NEXTEST_TAG_ARM64";; esac \
  && curl -fsSL -o /tmp/protoc.zip \
