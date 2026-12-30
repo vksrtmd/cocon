@@ -2,11 +2,12 @@
 (ADR 0010, 0015), the volumes, the audit log, the baseline and the compose project with the variables compose.yml reads."""
 import os
 import re
+import shlex
 
 from kit.guard import GitHung, Refused
 from kit.guard.checkout import baseline_path, checkout, config_get, gitdirs, pin_of
 from kit.launcher import worktree
-from kit.launcher.options import KNOWN, image_env
+from kit.launcher.options import KNOWN, SOURCE_RE, image_env
 from kit.util import KIT, Fail, basename, cfg_dir, eprint, lower_ascii, out, read_text, real, run, sanitize, sha1, write_file
 
 # What a repo's checkouts share, keyed by the repo ID (ADR 0009). gomod and cargo exist only with their extra, as does
@@ -188,8 +189,15 @@ class Project:
                 "the other's; a second clone of a repo is unsupported, use worktrees")
 
     def repin(self):
-        eprint(f"cocon: {self.main}: pin was {pin_of(self.main) or 'unset'}, now {none_if_dash(self.pin_now)}")
+        old = pin_of(self.main)
+        eprint(f"cocon: {self.main}: pin was {old or 'unset'}, now {none_if_dash(self.pin_now)}")
         self.write_pin()
+        # The config volume is keyed by the repo ID (ADR 0009), so the old one stays behind.
+        key = sanitize(basename(self.main)) if old == "-" else old
+        source = key.replace("__", "/", 1)
+        if old != self.pin_now and SOURCE_RE.fullmatch(source):
+            eprint(f"cocon: earlier sessions stay in volume cocon-{key}-config; to resume one, launch once, then copy it:\n"
+                   f"  cocon {shlex.quote(self.main)} --import-transcript {source} SESSION_ID")
         return 0
 
     def write_pin(self):

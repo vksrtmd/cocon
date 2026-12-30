@@ -9,4 +9,5 @@ session then runs. Splitting the whole config dir, not a list of sensitive paths
 adds later. The costs: auth by `claude setup-token` in `claude.env`, plugins
 installed once per repo, cold first builds and duplicated cache disk, and `--destroy` also deletes the repo's
 transcripts. The one exception: the user copies a named session's transcript from another repo's config volume
-with `--import-transcript`, regular files only (symlinks are never followed), so a retro can cite it.
+with `--import-transcript`, regular files only (symlinks are never followed), so a retro can cite it
+or a re-pinned checkout can resume it.

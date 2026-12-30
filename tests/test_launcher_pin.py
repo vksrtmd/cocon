@@ -52,6 +52,28 @@ class Pin(LauncherCase):
         self.assertEqual(res.calls, [])
         self.assertLaunch(self.launch(r), 0)
 
+    def test_repin_names_the_old_volume_and_the_import_command(self):
+        r = self.gh_repo("p10")
+        self.launch(r)
+        self.git(r, "remote", "set-url", "origin", "https://github.com/acme/moved.git")
+        self.assertLaunch(self.launch(r, "--repin"), 0, "cocon-acme__widget-config",
+                          f"cocon {r.resolve()} --import-transcript acme/widget SESSION_ID")
+
+    def test_repin_from_no_repo_id_imports_by_folder_name(self):
+        r = self.new_repo("My.App")
+        self.launch(r)
+        self.git(r, "remote", "add", "origin", "https://github.com/acme/widget.git")
+        self.assertLaunch(self.launch(r, "--repin"), 0, "cocon-my-app-config",
+                          "--import-transcript my-app SESSION_ID")
+
+    def test_repin_that_leaves_no_volume_behind_names_no_import(self):
+        """a first pin, and a re-pin to the same ID"""
+        r = self.gh_repo("p11")
+        for _ in range(2):
+            res = self.launch(r, "--repin")
+            self.assertLaunch(res, 0, "acme__widget")
+            self.assertNotIn("--import-transcript", res.text)
+
     def test_worktree_uses_main_checkouts_pin(self):
         r = self.gh_repo("p6")
         self.launch(r)
