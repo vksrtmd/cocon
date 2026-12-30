@@ -195,9 +195,8 @@ FROM python-${WITH_PYTHON} AS python
 # left rustup unexecutable under GitHub's 20261028 runner image. cmake is for the build scripts of
 # -sys crates that call it (aws-lc-sys, rustls's default crypto, among them). protoc, for prost-build
 # and tonic-build, comes from protobuf's release with its include/ tree: Debian's 3.21 lacks the well-known
-# types' .proto files. protoc: a Renovate bump fails the build until the digests (the release's assets list
-# them) follow. cargo-nextest: Renovate bumps each arch's tag and sha256 together (github-release-attachments,
-# renovate.json), one line per arch, as one regex match can't share a line with another. cargo.sh moves the
+# types' .proto files. protoc and cargo-nextest: Renovate bumps each arch's tag and sha256 together
+# (github-release-attachments, renovate.json), one line per arch, as one regex match can't share a line with another. cargo.sh moves the
 # build and target dirs off the bind mount; it goes first on PATH. RUSTUP_AUTO_INSTALL=0: a rust-toolchain.toml naming a target or component the
 # image lacks would otherwise make every cargo call try to install it, which the root-owned tree and
 # the allowlist (no static.rust-lang.org) refuse.
@@ -209,18 +208,18 @@ COPY --from=rust-tree --chown=0:0 /usr/local/rustup /usr/local/rustup
 COPY --from=rust-tree --chown=0:0 /usr/local/cargo /usr/local/cargo
 RUN apt-get update && apt-get install -y --no-install-recommends cmake unzip \
  && rm -rf /var/lib/apt/lists/*
-# renovate: datasource=github-releases depName=protocolbuffers/protobuf extractVersion=^v(?<version>.+)$
-ARG PROTOC_VERSION=36.2
+# renovate-digest: depName=protocolbuffers/protobuf versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)(\.(?<patch>\d+))?$
+ARG PROTOC_TAG_AMD64=v37.1 PROTOC_SHA256_AMD64=46f17ec11a31c78aee697c1e588924b8a3c85d72ffbd10690f6b617a331e4bd8
+# renovate-digest: depName=protocolbuffers/protobuf versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)(\.(?<patch>\d+))?$
+ARG PROTOC_TAG_ARM64=v37.1 PROTOC_SHA256_ARM64=9a7af4dd2e1fbfd72d84cf8c98733198d0aae28966871e57dca5e90236cc7462
 # renovate-digest: depName=nextest-rs/nextest versioning=regex:^cargo-nextest-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
 ARG NEXTEST_TAG_AMD64=cargo-nextest-0.9.152 NEXTEST_SHA256_AMD64=d039b43c3e0958441b6ad0a39c8884d018b3d2e8fb9928f209074b1100b5e17a
 # renovate-digest: depName=nextest-rs/nextest versioning=regex:^cargo-nextest-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
 ARG NEXTEST_TAG_ARM64=cargo-nextest-0.9.152 NEXTEST_SHA256_ARM64=ca1f81a5b86533eb45ab97e0064aa88e925e53aab9a698ca6331a7cad1f85f07
-ARG TARGETARCH \
-    PROTOC_SHA256_AMD64=121f6c7afe1d4d0e3ea6aab9432038599250134cbf4474cb1167d2c7decd4278 \
-    PROTOC_SHA256_ARM64=8b8f18bd2b30346efbc698dd5a73dd7c805f3ef8380f6dfc95c768f3f1852f6a
-RUN case "$TARGETARCH" in amd64) p=x86_64 n=x86_64 nt="$NEXTEST_TAG_AMD64";; arm64) p=aarch_64 n=aarch64 nt="$NEXTEST_TAG_ARM64";; esac \
+ARG TARGETARCH
+RUN case "$TARGETARCH" in amd64) p=x86_64 pt="$PROTOC_TAG_AMD64" n=x86_64 nt="$NEXTEST_TAG_AMD64";; arm64) p=aarch_64 pt="$PROTOC_TAG_ARM64" n=aarch64 nt="$NEXTEST_TAG_ARM64";; esac \
  && curl -fsSL -o /tmp/protoc.zip \
-      "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-linux-${p}.zip" \
+      "https://github.com/protocolbuffers/protobuf/releases/download/${pt}/protoc-${pt#v}-linux-${p}.zip" \
  && echo "$(case "$TARGETARCH" in amd64) echo "$PROTOC_SHA256_AMD64";; arm64) echo "$PROTOC_SHA256_ARM64";; esac)  /tmp/protoc.zip" \
       | sha256sum -c \
  && curl -fsSL -o /tmp/nextest.tgz \
