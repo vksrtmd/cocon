@@ -210,6 +210,10 @@ cocon foo --import-transcript acme/bar 0a1b2c3d-1111-4222-8333-444455556666   # 
   there is one, else branches from `origin/<default>`.
 - Each worktree has its own slug (`<owner>__<repo>--<name>`), and so its own proxy, databases, Docker
   daemon, `node_modules` and Claude history.
+- After `--repin`, sessions stay in the old repo ID's volume. List their IDs with `docker run --rm --network none
+  --entrypoint bash -v cocon-<owner>__<repo>-config:/src:ro cocon:latest -c 'ls -lt /src/projects/*/*.jsonl'`, copy one
+  with `--import-transcript`, then `cocon foo -- --resume <session ID>`. For a checkout that had no GitHub `origin`,
+  the source is its folder name: `--import-transcript bar <session ID>`, volume `cocon-bar-config`.
 - Keep one clone per repo and use worktrees for parallel work: a second clone shares the first's slug, so its
   databases, `node_modules` and detached session, and `--destroy` in one removes the other's. The launch warns.
 - `--detach` needs `brew install tmux`. It starts tmux session `cocon-<slug>` and prints the
@@ -241,7 +245,7 @@ These do their job and exit without starting a session. `cocon --help` lists eve
 |---|---|
 | `--build` | rebuild `latest` and every image built so far; run after merging a Renovate PR |
 | `--doctor` | check Docker, image, token and `claude.env` modes, the repo ID pin, allowlists, hooks dirs and more |
-| `--repin` | pin the checkout's current `origin` as its repo ID after a move (`~/.config/cocon/pins`) |
+| `--repin` | pin the checkout's current `origin` as its repo ID after a move (`~/.config/cocon/pins`); earlier sessions stay in the old ID's volume ([bring one over](#parallel-and-background-sessions)) |
 | `--proxy-log` | follow the proxy and broker logs ([Audit log](#audit-log)) |
 | `--rotate-logs` | archive this repo's logs now |
 | `--reload-proxy` | re-read the allowlists |

@@ -18,8 +18,8 @@ class Parse(LauncherCase):
         self.assertEqual(r.calls, [], "docker called before the refusal")
 
     def test_missing_values_name_the_usage(self):
-        self.refused(text="OWNER/REPO SESSION_ID")
-        self.refused("acme/widget", text="OWNER/REPO SESSION_ID")
+        self.refused(text="OWNER/REPO|NAME SESSION_ID")
+        self.refused("acme/widget", text="OWNER/REPO|NAME SESSION_ID")
 
     def test_bad_session_id_is_refused(self):
         for bad in ("../x", SID.upper(), SID[:-1], f"{SID}x", "latest"):
@@ -27,9 +27,9 @@ class Parse(LauncherCase):
                 self.refused("acme/widget", bad, text="bad SESSION_ID")
 
     def test_bad_repo_is_refused(self):
-        for bad in ("acme", "acme/widget/x", "acme/wid get", "/widget", "acme/", "a;b/c"):
+        for bad in ("acme/widget/x", "acme/wid get", "/widget", "acme/", "a;b/c", "a b", ""):
             with self.subTest(bad=bad):
-                self.refused(bad, SID, text="bad OWNER/REPO")
+                self.refused(bad, SID, text="bad OWNER/REPO or NAME")
 
 
 class Volumes(LauncherCase):
@@ -51,6 +51,31 @@ class Volumes(LauncherCase):
     def test_same_repo_is_refused_whatever_the_case(self):
         res = self.imp("cocon-me__mine-config", src="ME/Mine")
         self.assertLaunch(res, 1, "is this repo")
+
+    def test_bare_name_reads_the_volume_of_a_checkout_without_a_repo_id(self):
+        """a folder name, sanitized as its volume was, names the source of a checkout with no GitHub origin"""
+        res = self.imp("cocon-my-app-config cocon-me__mine-config", src="My.App", stub="echo /p/x.jsonl; echo 3")
+        self.assertLaunch(res, 0, "/p/x.jsonl")
+        self.assertMounts(res, "cocon-my-app-config", "cocon-me__mine-config")
+
+    def test_bare_name_never_reaches_a_repo_ids_volume(self):
+        res = self.imp(VOLS, src="acme__widget")
+        self.assertLaunch(res, 1, "acme__widget has no Claude config volume")
+        self.assertNoCall(res, "run --rm")
+
+    def test_ids_that_differ_only_in_case_are_two_volumes(self):
+        """after a re-pin from Me/Mine to me/mine, the old volume's session can still be copied"""
+        res = self.imp("cocon-Me__Mine-config cocon-me__mine-config", src="Me/Mine", stub="echo /p/x.jsonl; echo 3")
+        self.assertLaunch(res, 0, "/p/x.jsonl")
+        self.assertMounts(res, "cocon-Me__Mine-config", "cocon-me__mine-config")
+
+    def test_destination_volume_in_another_case_is_missing(self):
+        res = self.imp("cocon-Me__Mine-config", src="Me/Mine")
+        self.assertLaunch(res, 1, "launch this repo once first")
+        self.assertNoCall(res, "run --rm")
+
+    def assertMounts(self, res, src, dst):
+        self.assertCallRe(res, f"-v {src}:/src:ro -v {dst}:/dst ")
 
     def test_missing_image_says_to_build(self):
         res = self.imp_noimg()
