@@ -13,9 +13,9 @@
   "dependencies": {
     "@anthropic-ai/claude-code": "2.1.357",
     "corepack": "0.37.0",
-    "playwright": "1.65.2",
+    "playwright": "1.66.1",
     "pyright": "1.1.414",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "typescript-language-server": "6.1.0"
   },
   "allowScripts": {
