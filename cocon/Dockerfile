@@ -255,6 +255,7 @@ COPY claude/container-notes.md /opt/cocon/container-notes.md
 # Language servers as Claude Code plugins, cocon's manifests (claude/lsp-plugins/README.md); the entrypoint loads those whose server is on PATH.
 COPY claude/lsp-plugins /opt/cocon/lsp-plugins
 COPY --chmod=0755 entrypoint.sh /usr/local/bin/cocon-entrypoint
+COPY --chmod=0755 workflow-split.sh /usr/local/bin/workflow-split
 # No setuid or setgid files (su, mount, passwd...): inert under no-new-privileges and no
 # capabilities, and kept out so a change to either can't open a root path. Last root step, after
 # every extra; the build fails if one survives.

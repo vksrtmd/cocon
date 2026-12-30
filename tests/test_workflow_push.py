@@ -93,6 +93,21 @@ class WorkflowPush(KitCase):
         self.assertEqual(self.gh_calls()[0].args[:3], ["repo", "view", "acme/widget"], "gh is asked only the default branch")
         self.assertEqual(len(self.gh_calls()), 1)
 
+    def test_a_patch_from_workflow_split_restores_the_branch_s_tree(self):
+        wt = self.new_branch("wfb")
+        (wt / ".github/workflows/ci.yml").write_text("on: pull_request\n")
+        (wt / "app").write_text("1\n")
+        self.git(wt, "add", ".")
+        self.git(wt, "commit", "-q", "-m", "ci.yml: run on PRs")
+        tree = self.git(wt, "rev-parse", "HEAD^{tree}").stdout
+        split = self.run_kit("workflow-split.sh", "wfb", cwd=wt)
+        self.assertEqual(split.rc, 0, split.err)
+        self.git(wt, "push", "-q", "origin", "wfb")
+        r = self.pr("wfb", input="y\n")
+        self.assertEqual(r.rc, 0, r.err)
+        self.assertEqual(self.git(self.origin, "rev-parse", "wfb^{tree}").stdout, tree)
+        self.assertEqual(self.git(wt, "status", "--porcelain").stdout, "")
+
     def test_rerun_does_not_recommit_the_patch(self):
         self.make_patch("wfb")
         self.assertEqual(self.pr("wfb", input="yes\n").rc, 0)
