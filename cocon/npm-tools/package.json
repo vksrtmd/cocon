@@ -11,7 +11,7 @@
     "else and fetches nothing."
   ],
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.356",
+    "@anthropic-ai/claude-code": "2.1.357",
     "corepack": "0.37.0",
     "playwright": "1.65.2",
     "pyright": "1.1.414",
