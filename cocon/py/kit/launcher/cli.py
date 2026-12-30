@@ -29,9 +29,10 @@ with your setup from $COCON_CONFIG (default ~/.claude: skills, agents, rules, se
   --doctor        check the host setup for this repo, the GitHub token's type and the repos it
                   reaches included; exits non-zero on a failure
   --repin         pin this repo's current origin as its repo ID, showing the old and new, then exit
-  --import-transcript OWNER/REPO SESSION_ID
+  --import-transcript OWNER/REPO|NAME SESSION_ID
                   copy that one session of OWNER/REPO's transcripts into this repo's Claude config volume,
-                  same path; both repos must have been launched, then exit
+                  same path; both repos must have been launched, then exit. NAME: the folder name of a
+                  checkout without a GitHub origin
   --trust-git     show the risky git config entries added since the trusted baseline, and after
                   confirming make them the baseline (it changes only this way)
   --destroy       --down (running sessions' brokers too), then remove this repo's own volumes
